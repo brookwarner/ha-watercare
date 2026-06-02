@@ -241,8 +241,8 @@ class WatercareUsageSensor(SensorEntity):
             "billing_period_from": latest_period.get("billingPeriodFromDate"),
             "billing_period_to": latest_period.get("billingPeriodToDate"),
             "reading_type": latest_period.get("readingType"),
-            "account_balance": latest_period.get("accountBalance"),
-            "amount_due": latest_period.get("amountDue"),
+            "account_balance": self._api.account_balance,
+            "amount_due": self._api.amount_due,
             "household_efficiency_band": latest_period.get("statistics", {})
             .get("efficiency", {})
             .get("currentHouseholdBand"),
@@ -454,8 +454,8 @@ class WatercareUsageSensor(SensorEntity):
             "wastewater_rate_per_1000L": self._wastewater_rate,
             "endpoint": self._endpoint,
             "cost_currency": "NZD",
-            "account_balance": parsed_data.get("accountBalance"),
-            "amount_due": parsed_data.get("amountDue"),
+            "account_balance": self._api.account_balance,
+            "amount_due": self._api.amount_due,
             "reading_type": parsed_data.get("readingType"),
             "currentPeriodAverage": statistic_data.get("currentPeriodAverage"),
             "differenceToPreviousPeriod": statistic_data.get(

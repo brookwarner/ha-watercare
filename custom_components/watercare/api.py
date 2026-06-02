@@ -31,6 +31,8 @@ class WatercareApi:
         self._password = password
 
         self._accountNumber = None
+        self._account_balance = None
+        self._amount_due = None
         self._token = None
         self._refresh_token = None
         self._refresh_token_expires_in = 0
@@ -193,9 +195,17 @@ class WatercareApi:
                 data = await result.json()
                 _LOGGER.debug(f"Accounts: {data}")
                 if data and isinstance(data, list) and len(data) > 0:
-                    self._accountNumber = data[0].get("accountNumber")
+                    account_data = data[0]
+                    self._accountNumber = account_data.get("accountNumber")
+                    # Personal fork: balance/amount due come from the v1/account
+                    # endpoint, NOT the usage/period payload (upstream reads the
+                    # latter and gets None). See watercare-work-archive README.
+                    self._account_balance = account_data.get("accountBalance")
+                    self._amount_due = account_data.get("amountDue")
                     if self._accountNumber:
                         _LOGGER.debug(f"AccountNumber: {self._accountNumber}")
+                        _LOGGER.debug(f"Account Balance: {self._account_balance}")
+                        _LOGGER.debug(f"Amount Due: {self._amount_due}")
                     else:
                         _LOGGER.error("Account number not found in the response")
                 else:
@@ -246,3 +256,13 @@ class WatercareApi:
             else:
                 _LOGGER.error(f"Could not fetch consumption: {response.status}")
                 return None
+
+    @property
+    def account_balance(self):
+        """Return the account balance (from the v1/account endpoint)."""
+        return self._account_balance
+
+    @property
+    def amount_due(self):
+        """Return the amount due (from the v1/account endpoint)."""
+        return self._amount_due
